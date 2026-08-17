@@ -29,7 +29,7 @@ Item {
   property var manifest: null
   property string omarchyPath: ""
 
-  readonly property string pluginId: manifest && manifest.id ? String(manifest.id) : "io.github.tallsam.navbar-cat"
+  readonly property string pluginId: manifest && manifest.id ? String(manifest.id) : "io.github.ol4vr.navbar-cat"
   readonly property string assetDir: {
     var dir = manifest && manifest.__sourceDir ? String(manifest.__sourceDir) : ""
     if (dir === "") return ""
@@ -72,8 +72,8 @@ Item {
 
   // Unknown names fall back rather than leaving the cat invisible on a typo.
   readonly property string character: {
-    var wanted = String(config.character || "neko")
-    return Frames.CHARACTERS.indexOf(wanted) !== -1 ? wanted : "neko"
+    var wanted = String(config.character || "tora")
+    return Frames.CHARACTERS.indexOf(wanted) !== -1 ? wanted : "tora"
   }
 
   readonly property bool pounce: config.pounce !== false
@@ -389,7 +389,7 @@ Item {
     color: "transparent"
 
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "navbar-cat"
+    WlrLayershell.namespace: "omarchy-plus-navbar-cat"
     // Above the bar (which sits on Top), matching what the bar's own drag
     // ghost does when it needs to float over everything.
     WlrLayershell.layer: WlrLayer.Overlay

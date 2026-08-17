@@ -1,6 +1,12 @@
-# Navbar Cat
+# Omarchy+ Navbar Cat
 
 A cat that walks along the Omarchy bar.
+
+This is the Olav-owned Omarchy+ fork of
+[`tallsam/omarchy-navbar-cat`](https://github.com/tallsam/omarchy-navbar-cat).
+The fork began at upstream commit `b944d31f051b4d45bbb04fa628738ff1317fa6bd`. Upstream is provenance
+and update evidence; this repository is the authoritative Omarchy+ source.
+Tora is the owned default because it resembles Olav's cat.
 
 It roams the full width of the bar, reacts to what your machine is doing, takes
 your theme's colours, and can be petted. The sprites are the original
@@ -43,23 +49,23 @@ Three sprite sets ship, all from oneko and all with the same 32 frames:
 
 | `character` | |
 |---|---|
-| `neko` (default) | the original cat |
-| `tora` | tiger-striped cat — the stripes take your theme's ink colour |
+| `neko` | the original cat |
+| `tora` (default) | tiger-striped cat — the stripes take your theme's ink colour |
 | `dog` | a dog, for people who are wrong about cats |
 
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/tallsam/omarchy-navbar-cat.git --enable --yes
+omarchy plugin add https://github.com/ol4vr/omarchy-plus-navbar-cat.git --enable --yes
 ```
 
 Or by hand:
 
 ```bash
-git clone https://github.com/tallsam/omarchy-navbar-cat.git \
-  ~/.config/omarchy/plugins/io.github.tallsam.navbar-cat
+git clone https://github.com/ol4vr/omarchy-plus-navbar-cat.git \
+  ~/.config/omarchy/plugins/io.github.ol4vr.navbar-cat
 omarchy-shell shell rescanPlugins
-omarchy plugin enable io.github.tallsam.navbar-cat
+omarchy plugin enable io.github.ol4vr.navbar-cat
 ```
 
 ### Requirements
@@ -71,14 +77,14 @@ outside the plugin's own directory.
 ### Removal
 
 ```bash
-omarchy plugin remove io.github.tallsam.navbar-cat
+omarchy plugin remove io.github.ol4vr.navbar-cat
 ```
 
 Or by hand:
 
 ```bash
-omarchy plugin disable io.github.tallsam.navbar-cat
-rm -rf ~/.config/omarchy/plugins/io.github.tallsam.navbar-cat
+omarchy plugin disable io.github.ol4vr.navbar-cat
+rm -rf ~/.config/omarchy/plugins/io.github.ol4vr.navbar-cat
 omarchy-shell shell rescanPlugins
 ```
 
@@ -95,8 +101,8 @@ Settings go inline on the plugin's entry in `~/.config/omarchy/shell.json`:
 {
   "plugins": [
     {
-      "id": "io.github.tallsam.navbar-cat",
-      "character": "neko",
+      "id": "io.github.ol4vr.navbar-cat",
+      "character": "tora",
       "speed": 1.0,
       "size": 16,
       "pettable": true,
@@ -115,7 +121,7 @@ Settings go inline on the plugin's entry in `~/.config/omarchy/shell.json`:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `character` | `"neko"` | `neko`, `tora`, or `dog` |
+| `character` | `"tora"` | `neko`, `tora`, or `dog` |
 | `speed` | `1.0` | Multiplier on walking and running pace |
 | `size` | `16` | Cat height in logical pixels |
 | `pettable` | `true` | Whether the cat can be clicked |
