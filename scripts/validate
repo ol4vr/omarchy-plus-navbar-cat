@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+expected_id=io.github.ol4vr.navbar-cat
+runtime_list="$repo/runtime-files.txt"
+omarchy_path=${OMARCHY_PATH:-/home/ol4vr/.local/share/omarchy}
+
+python3 - "$repo" "$expected_id" "$runtime_list" <<'PY'
+from __future__ import annotations
+
+import ast
+import json
+import os
+import stat
+import sys
+from pathlib import Path, PurePosixPath
+
+
+root = Path(sys.argv[1]).resolve()
+expected_id = sys.argv[2]
+runtime_list = Path(sys.argv[3])
+
+manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+expected_manifest = {
+    "schemaVersion": 1,
+    "id": expected_id,
+    "name": "Navbar Cat",
+    "version": "1.2.0",
+    "author": "Olav Rorvik",
+    "license": "MIT",
+    "description": "Owned Tora-style cat that roams the Omarchy bar and reacts to desktop activity",
+    "kinds": ["panel"],
+    "keepLoaded": True,
+    "entryPoints": {"panel": "Cat.qml"},
+}
+if manifest != expected_manifest:
+    raise RuntimeError("manifest differs from the accepted owned contract")
+
+entry = PurePosixPath(manifest["entryPoints"]["panel"])
+if entry.is_absolute() or ".." in entry.parts or not (root / entry).is_file():
+    raise RuntimeError("manifest panel entry point is missing or unsafe")
+
+cat = (root / "Cat.qml").read_text(encoding="utf-8")
+sprite = (root / "CatSprite.qml").read_text(encoding="utf-8")
+frames = (root / "Frames.js").read_text(encoding="utf-8")
+readme = (root / "README.md").read_text(encoding="utf-8")
+
+required_cat = (
+    f'"{expected_id}"',
+    'String(config.character || "tora")',
+    'return Frames.CHARACTERS.indexOf(wanted) !== -1 ? wanted : "tora"',
+    'WlrLayershell.namespace: "omarchy-plus-navbar-cat"',
+    'WlrLayershell.layer: WlrLayer.Overlay',
+    'WlrLayershell.keyboardFocus: WlrKeyboardFocus.None',
+    'command: [root.helper]',
+    'socket directly instead of shelling out to hyprctl',
+)
+for line in required_cat:
+    if cat.count(line) != 1:
+        raise RuntimeError(f"runtime contract line must occur exactly once: {line}")
+if cat.count("Process {") != 1:
+    raise RuntimeError("Navbar Cat must expose exactly one fixed Process boundary")
+if "io.github.tallsam.navbar-cat" in cat or "io.github.tallsam.navbar-cat" in readme:
+    raise RuntimeError("legacy plugin identity remains")
+if 'var CHARACTERS = ["dog", "neko", "tora"]' not in frames:
+    raise RuntimeError("accepted character allowlist changed")
+if 'root.character + root.cell + "-" + sheetLayer.sheet + ".png"' not in sprite:
+    raise RuntimeError("sprite source contract changed")
+if "Tora is the owned default" not in readme:
+    raise RuntimeError("owned Tora provenance is missing")
+
+helper_path = root / "bin/navbar-cat-cursor"
+helper = helper_path.read_text(encoding="utf-8")
+tree = ast.parse(helper, filename=str(helper_path))
+allowed_import_roots = {"ctypes", "os", "select", "signal", "socket", "sys", "time"}
+imports: set[str] = set()
+calls: list[str] = []
+for node in ast.walk(tree):
+    if isinstance(node, ast.Import):
+        imports.update(alias.name.split(".", 1)[0] for alias in node.names)
+    elif isinstance(node, ast.ImportFrom) and node.module:
+        imports.add(node.module.split(".", 1)[0])
+    elif isinstance(node, ast.Call):
+        calls.append(ast.unparse(node.func))
+unexpected_imports = sorted(imports - allowed_import_roots)
+if unexpected_imports:
+    raise RuntimeError(f"unexpected cursor-helper imports: {unexpected_imports}")
+for forbidden in (
+    "eval", "exec", "os.popen", "os.system", "subprocess.call",
+    "subprocess.Popen", "subprocess.run",
+):
+    if forbidden in calls:
+        raise RuntimeError(f"forbidden cursor-helper call: {forbidden}")
+for required in (
+    "socket.AF_UNIX",
+    'os.path.join(runtime, "hypr", signature, ".socket.sock")',
+    "PR_SET_PDEATHSIG",
+):
+    if required not in helper:
+        raise RuntimeError(f"cursor-helper boundary missing: {required}")
+for forbidden in ("socket.AF_INET", "socket.AF_INET6", "socket.create_connection"):
+    if forbidden in helper:
+        raise RuntimeError(f"network socket boundary found: {forbidden}")
+if not (helper_path.stat().st_mode & stat.S_IXUSR):
+    raise RuntimeError("cursor helper is not executable")
+
+symlinks = []
+for path in root.rglob("*"):
+    relative = path.relative_to(root)
+    if relative.parts and relative.parts[0] == ".git":
+        continue
+    if path.is_symlink():
+        symlinks.append(str(relative))
+if symlinks:
+    raise RuntimeError(f"repository payload contains symlinks: {symlinks}")
+
+runtime_paths: list[str] = []
+for line in runtime_list.read_text(encoding="utf-8").splitlines():
+    value = line.strip()
+    if not value:
+        continue
+    candidate = PurePosixPath(value)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        raise RuntimeError(f"unsafe runtime path: {value}")
+    if value in runtime_paths:
+        raise RuntimeError(f"duplicate runtime path: {value}")
+    path = root / value
+    if not path.is_file() or path.is_symlink():
+        raise RuntimeError(f"runtime file is missing or unsafe: {value}")
+    runtime_paths.append(value)
+
+required_runtime = (
+    "manifest.json", "Cat.qml", "CatSprite.qml", "Brain.js", "Frames.js",
+    "assets/dog16-fill.png", "assets/dog16-ink.png",
+    "assets/dog32-fill.png", "assets/dog32-ink.png",
+    "assets/neko16-fill.png", "assets/neko16-ink.png",
+    "assets/neko32-fill.png", "assets/neko32-ink.png",
+    "assets/tora16-fill.png", "assets/tora16-ink.png",
+    "assets/tora32-fill.png", "assets/tora32-ink.png",
+    "bin/navbar-cat-cursor", "LICENSE", "README.md",
+)
+if tuple(runtime_paths) != required_runtime:
+    raise RuntimeError("runtime allowlist differs from the reviewed Navbar Cat payload")
+PY
+
+omarchy plugin validate "$repo"
+qmllint -I "$omarchy_path/shell" "$repo/Cat.qml" "$repo/CatSprite.qml"
+node --test "$repo"/test/*.test.mjs
+bash -n "$repo/scripts/validate" "$repo/scripts/dev-deploy" "$repo/scripts/dev-remove"
+
+if git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git -C "$repo" diff --check
+fi
+
+echo "Navbar Cat validation: PASS"
