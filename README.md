@@ -27,7 +27,7 @@ asleep.
 | You leave for a few minutes | settles down and falls asleep |
 | It has been asleep a while | gets up, potters about, and settles again |
 | Nothing in particular | wanders, with pauses |
-| You click it | looks up at you, then grooms |
+| You click it | meows, says “Lepostei?”, looks up at you, then grooms |
 
 It walks the long way round on vertical bars too, and claws at the ends of the
 bar when it wants to keep going and can't.
@@ -70,9 +70,10 @@ omarchy plugin enable io.github.ol4vr.navbar-cat
 
 ### Requirements
 
-Omarchy 4 (Quattro) or newer, and `python3` — which Omarchy already installs.
-Nothing else: no system packages, no build step, no network access, and nothing
-outside the plugin's own directory.
+Omarchy 4 (Quattro) or newer, `python3`, and PipeWire's `pw-play` command — all
+of which Omarchy already installs. Nothing else: no additional system packages,
+no build step, no runtime network access, and nothing outside the plugin's own
+directory.
 
 ### Removal
 
@@ -103,7 +104,7 @@ Settings go inline on the plugin's entry in `~/.config/omarchy/shell.json`:
     {
       "id": "io.github.ol4vr.navbar-cat",
       "character": "tora",
-      "speed": 1.0,
+      "speed": 0.7,
       "size": 16,
       "pettable": true,
       "chaseCursor": true,
@@ -122,7 +123,7 @@ Settings go inline on the plugin's entry in `~/.config/omarchy/shell.json`:
 | Key | Default | Meaning |
 |---|---|---|
 | `character` | `"tora"` | `neko`, `tora`, or `dog` |
-| `speed` | `1.0` | Multiplier on walking and running pace |
+| `speed` | `0.7` | Multiplier on walking and running pace |
 | `size` | `16` | Cat height in logical pixels |
 | `pettable` | `true` | Whether the cat can be clicked |
 | `chaseCursor` | `true` | Whether the cat comes when you visit the bar |
@@ -166,6 +167,7 @@ timer, and the pointer sampler slows down to match.
 | `CatSprite.qml` | Frame selection, sheet choice, two-tone theming |
 | `Brain.js` | All the behaviour, as a pure function — the tested part |
 | `bin/navbar-cat-cursor` | Pointer sampler |
+| `assets/tora-meow.mp3` | Local Pixabay click reaction; provenance is beside it |
 | `tools/build-sprites.py` | XBM → spritesheets (only needed to change the art) |
 | `tools/build-preview.py` | Renders `preview.png` from the shipped sheets |
 

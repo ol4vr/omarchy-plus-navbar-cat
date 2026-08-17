@@ -40,13 +40,18 @@ Item {
     if (dir === "") return ""
     return dir.replace(/^file:\/\//, "") + "/bin/navbar-cat-cursor"
   }
+  readonly property string meowSound: {
+    var dir = manifest && manifest.__sourceDir ? String(manifest.__sourceDir) : ""
+    if (dir === "") return ""
+    return dir.replace(/^file:\/\//, "") + "/assets/tora-meow.mp3"
+  }
 
   // The shell assigns `manifest` after the component is constructed, so every
   // path derived from it is empty for the first moments of life. Nothing that
   // touches the filesystem may start before this turns true, or the sprite
   // tries to load `/cat32-fill.png` and the helper is launched as
   // `/bin/navbar-cat-cursor`.
-  readonly property bool ready: assetDir !== "" && helper !== ""
+  readonly property bool ready: assetDir !== "" && helper !== "" && meowSound !== ""
 
   // ---------------------------------------------------------------- config
 
@@ -62,7 +67,9 @@ Item {
     return ({})
   }
 
-  readonly property real speed: Number(config.speed) > 0 ? Number(config.speed) : 1.0
+  // Tora's owned default is deliberately calmer than upstream. The setting
+  // remains a multiplier so users can still tune both walking and running.
+  readonly property real speed: Number(config.speed) > 0 ? Number(config.speed) : 0.7
   readonly property bool pettable: config.pettable !== false
   readonly property bool chaseCursor: config.chaseCursor !== false
   readonly property int sleepAfter: Number(config.sleepAfter) > 0 ? Number(config.sleepAfter) : 180
@@ -126,6 +133,7 @@ Item {
   property real pointerY: -1
   property real lastPointerMoveAt: 0
   property real pettedAt: -1
+  property string speechText: ""
   property var workspaceEvent: null
 
   readonly property bool musicPlaying: {
@@ -214,6 +222,29 @@ Item {
         root.nudge()
       }
     }
+  }
+
+  // A short CC0 recording is shipped with the plugin and played through the
+  // PipeWire command that Omarchy already provides. It never reaches the
+  // network and it starts only in direct response to a click.
+  Process {
+    id: meowPlayer
+    command: ["/usr/bin/pw-play", "--volume=0.5", root.meowSound]
+  }
+
+  Timer {
+    id: speechTimer
+    interval: 2000
+    repeat: false
+    onTriggered: root.speechText = ""
+  }
+
+  function reactToPet() {
+    pettedAt = Date.now()
+    speechText = "Lepostei?"
+    speechTimer.restart()
+    if (!meowPlayer.running) meowPlayer.running = true
+    nudge()
   }
 
   // A sleeping cat does not need the pointer ten times a second. Slowing the
@@ -428,6 +459,46 @@ Item {
       height: root.maskActive ? sprite.height : 0
     }
 
+    // The reaction pill follows Tora and flips to the free side near an edge.
+    // It is deliberately outside the input mask, so it never steals a click
+    // from the bar underneath it.
+    Rectangle {
+      id: speechPill
+
+      readonly property int gap: 5
+      readonly property real preferredAlong: root.catPos + root.catSize + gap
+      readonly property real fallbackAlong: Math.max(
+        0, root.catPos - gap - (root.vertical ? height : width))
+      readonly property real along: preferredAlong + (root.vertical ? height : width) <= root.barLength
+        ? preferredAlong : fallbackAlong
+
+      visible: root.speechText !== ""
+      width: speechLabel.implicitWidth + 16
+      height: 20
+      radius: height / 2
+      color: Color.bar.background
+      border.width: 1
+      border.color: Color.bar.text
+      opacity: 0.96
+      z: 2
+
+      x: root.vertical
+        ? Math.round(window.stripCentre - width / 2)
+        : Math.round(along)
+      y: root.vertical
+        ? Math.round(along)
+        : Math.round(window.stripCentre - height / 2)
+
+      Text {
+        id: speechLabel
+        anchors.centerIn: parent
+        text: root.speechText
+        color: Color.bar.text
+        font.pixelSize: 11
+        font.weight: Font.Medium
+      }
+    }
+
     CatSprite {
       id: sprite
 
@@ -457,10 +528,7 @@ Item {
         anchors.fill: parent
         enabled: root.maskActive
         acceptedButtons: Qt.LeftButton
-        onClicked: {
-          root.pettedAt = Date.now()
-          root.nudge()
-        }
+        onClicked: root.reactToPet()
       }
     }
   }

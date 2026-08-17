@@ -15,6 +15,8 @@ assets/tora16-fill.png
 assets/tora16-ink.png
 assets/tora32-fill.png
 assets/tora32-ink.png
+assets/tora-meow.mp3
+assets/MEOW_PROVENANCE.md
 bin/navbar-cat-cursor
 LICENSE
 README.md
