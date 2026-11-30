@@ -18,6 +18,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
 import qs.Commons
+import qs.Commons as Commons
 import "Brain.js" as Brain
 import "Frames.js" as Frames
 
@@ -476,9 +477,9 @@ Item {
       width: speechLabel.implicitWidth + 16
       height: 20
       radius: height / 2
-      color: Color.bar.background
+      color: Commons.Color.bar.background
       border.width: 1
-      border.color: Color.bar.text
+      border.color: Commons.Color.bar.text
       opacity: 0.96
       z: 2
 
@@ -493,7 +494,7 @@ Item {
         id: speechLabel
         anchors.centerIn: parent
         text: root.speechText
-        color: Color.bar.text
+        color: Commons.Color.bar.text
         font.pixelSize: 11
         font.weight: Font.Medium
       }
@@ -510,8 +511,8 @@ Item {
 
       pose: root.catPose
       animTick: root.animTick
-      fillColor: Color.bar.text
-      inkColor: Color.bar.background
+      fillColor: Commons.Color.bar.text
+      inkColor: Commons.Color.bar.background
 
       // Along the bar the cat sits where the brain put it; across the bar it
       // rides the pounce arc out of the strip and back.
